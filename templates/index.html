@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonLens - AI Carbon Footprint Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-white min-h-screen">
+    <header class="border-b border-gray-800 bg-gray-950/80 backdrop-blur-xl sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center">
+                <i class="fas fa-leaf text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">CarbonLens</h1>
+                <p class="text-xs text-gray-500">AI & Cloud Carbon Footprint Calculator</p>
+            </div>
+        </div>
+    </header>
+    <main class="max-w-7xl mx-auto px-6 py-8">
+        <div class="text-center mb-10">
+            <h2 class="text-3xl font-bold mb-3">Measure Your <span class="bg-gradient-to-r from-emerald-400 to-green-400 bg-clip-text text-transparent">Carbon Impact</span></h2>
+            <p class="text-gray-400 max-w-xl mx-auto">Calculate CO2 emissions from AI model training, cloud infrastructure, and daily life</p>
+        </div>
+        <div class="flex gap-2 mb-6 flex-wrap">
+            <button onclick="switchTab('ai')" id="tab-ai" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AI Emissions</button>
+            <button onclick="switchTab('cloud')" id="tab-cloud" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300">Cloud Carbon</button>
+            <button onclick="switchTab('compare')" id="tab-compare" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300">Compare Models</button>
+            <button onclick="switchTab('lifestyle')" id="tab-lifestyle" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300">Lifestyle</button>
+        </div>
+
+        <!-- AI Emissions -->
+        <div id="panel-ai">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+                    <h3 class="font-semibold">AI Model Emissions Estimator</h3>
+                    <div><label class="text-xs text-gray-400">Model</label><select id="aiModel" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1">
+                        <option>GPT-4</option><option>GPT-3.5</option><option>Claude 3 Opus</option><option>Gemini Ultra</option><option>LLaMA 3 70B</option><option>LLaMA 2 70B</option><option>Mistral 7B</option><option>Stable Diffusion XL</option><option>BERT Base</option><option>Custom Small (7B)</option><option>Custom Medium (30B)</option><option>Custom Large (70B+)</option></select></div>
+                    <div><label class="text-xs text-gray-400">Task</label><select id="aiTask" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1" onchange="document.getElementById('gpuRow').style.display=this.value==='training'?'block':'none'"><option value="inference">Inference</option><option value="training">Training</option></select></div>
+                    <div><label class="text-xs text-gray-400">Hours</label><input type="number" id="aiHours" value="1" min="1" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <div id="gpuRow" style="display:none"><label class="text-xs text-gray-400">GPU Count</label><input type="number" id="gpuCount" value="8" min="1" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <button onclick="calcAI()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-sm font-semibold transition">Calculate Emissions</button>
+                </div>
+                <div id="aiResults" class="bg-gray-900 border border-gray-800 rounded-xl p-8 flex items-center justify-center text-gray-500"><i class="fas fa-leaf text-4xl mr-3"></i>Select a model to calculate</div>
+            </div>
+        </div>
+
+        <!-- Cloud Carbon -->
+        <div id="panel-cloud" class="hidden">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+                    <h3 class="font-semibold">Cloud Infrastructure Emissions</h3>
+                    <div><label class="text-xs text-gray-400">Region</label><select id="cloudRegion" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"><option value="us-east-1">US East (Virginia) - 0.45</option><option value="us-west-2">US West (Oregon) - 0.35</option><option value="eu-west-1">EU West (Ireland) - 0.30</option><option value="eu-north-1">EU North (Stockholm) - 0.05 🌿</option><option value="ca-central-1">Canada - 0.15</option><option value="ap-south-1">Asia (Mumbai) - 0.70</option></select></div>
+                    <div><label class="text-xs text-gray-400">Instance Type</label><select id="cloudInstance" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"><option value="t3.micro">t3.micro (0.01 kW)</option><option value="m5.xlarge">m5.xlarge (0.10 kW)</option><option value="c5.2xlarge">c5.2xlarge (0.24 kW)</option><option value="g4dn.xlarge">g4dn.xlarge (0.15 kW)</option><option value="p3.8xlarge">p3.8xlarge (1.20 kW)</option><option value="p4d.24xlarge">p4d.24xlarge (3.20 kW)</option></select></div>
+                    <div><label class="text-xs text-gray-400">Hours Running</label><input type="number" id="cloudHours" value="720" min="1" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <button onclick="calcCloud()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-sm font-semibold transition">Calculate</button>
+                </div>
+                <div id="cloudResults" class="bg-gray-900 border border-gray-800 rounded-xl p-8 flex items-center justify-center text-gray-500">Select cloud config to calculate</div>
+            </div>
+        </div>
+
+        <!-- Compare -->
+        <div id="panel-compare" class="hidden">
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-6">
+                <h3 class="font-semibold mb-4">Compare Model Carbon Footprints</h3>
+                <div class="flex flex-wrap gap-2 mb-4" id="modelCheckboxes">
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="GPT-4" checked class="modelCb">GPT-4</label>
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="GPT-3.5" checked class="modelCb">GPT-3.5</label>
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="Claude 3 Opus" checked class="modelCb">Claude 3 Opus</label>
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="LLaMA 3 70B" class="modelCb">LLaMA 3 70B</label>
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="Mistral 7B" checked class="modelCb">Mistral 7B</label>
+                    <label class="flex items-center gap-2 bg-gray-800 rounded-lg px-3 py-2 text-sm cursor-pointer"><input type="checkbox" value="BERT Base" class="modelCb">BERT Base</label>
+                </div>
+                <button onclick="compareModels()" class="bg-emerald-600 hover:bg-emerald-500 px-6 py-2 rounded-lg text-sm font-semibold transition">Compare</button>
+                <div id="compareResults" class="mt-6"></div>
+            </div>
+        </div>
+
+        <!-- Lifestyle -->
+        <div id="panel-lifestyle" class="hidden">
+            <div class="grid lg:grid-cols-2 gap-8">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 space-y-4">
+                    <h3 class="font-semibold">Personal Carbon Footprint</h3>
+                    <div><label class="text-xs text-gray-400">Car km per week</label><input type="number" id="carKm" value="100" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <div><label class="text-xs text-gray-400">Flights per year</label><input type="number" id="flights" value="2" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <div><label class="text-xs text-gray-400">Electricity kWh/month</label><input type="number" id="elec" value="900" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <div><label class="text-xs text-gray-400">Diet</label><select id="diet" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"><option value="vegan">Vegan</option><option value="vegetarian">Vegetarian</option><option value="average" selected>Average</option><option value="heavy_meat">Heavy Meat</option></select></div>
+                    <div><label class="text-xs text-gray-400">Streaming hours/day</label><input type="number" id="streaming" value="2" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 text-sm mt-1"></div>
+                    <button onclick="calcLifestyle()" class="w-full bg-emerald-600 hover:bg-emerald-500 py-3 rounded-xl text-sm font-semibold transition">Calculate Footprint</button>
+                </div>
+                <div id="lifestyleResults" class="bg-gray-900 border border-gray-800 rounded-xl p-8 flex items-center justify-center text-gray-500">Enter your details to calculate</div>
+            </div>
+        </div>
+    </main>
+    <script>
+    function switchTab(t){document.querySelectorAll('[id^=panel-]').forEach(p=>p.classList.add('hidden'));document.getElementById('panel-'+t).classList.remove('hidden');document.querySelectorAll('[id^=tab-]').forEach(b=>{b.className='px-4 py-2 rounded-lg text-sm font-medium text-gray-500 hover:text-gray-300'});document.getElementById('tab-'+t).className='px-4 py-2 rounded-lg text-sm font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';}
+    async function calcAI(){const m=document.getElementById('aiModel').value;const t=document.getElementById('aiTask').value;const h=+document.getElementById('aiHours').value;const g=+document.getElementById('gpuCount')?.value||1;try{const r=await fetch('/api/ai-emissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m,task:t,hours:h,gpu_count:g})});const d=await r.json();document.getElementById('aiResults').innerHTML=`<div class="w-full"><div class="text-center mb-4"><div class="text-4xl font-black text-emerald-400">${d.co2_kg} kg</div><div class="text-sm text-gray-400">CO2 emissions (${d.energy_kwh} kWh)</div></div>${d.equivalents?`<div class="grid grid-cols-2 gap-2 mb-4">${d.equivalents.car_km?`<div class="bg-gray-800/50 rounded-lg p-3 text-center"><div class="text-lg font-bold text-yellow-400">${d.equivalents.car_km}</div><div class="text-xs text-gray-500">km by car</div></div>`:''} ${d.equivalents.ny_sf_flights!==undefined?`<div class="bg-gray-800/50 rounded-lg p-3 text-center"><div class="text-lg font-bold text-blue-400">${d.equivalents.ny_sf_flights}</div><div class="text-xs text-gray-500">NY-SF flights</div></div>`:''} ${d.equivalents.smartphone_charges?`<div class="bg-gray-800/50 rounded-lg p-3 text-center"><div class="text-lg font-bold text-purple-400">${d.equivalents.smartphone_charges}</div><div class="text-xs text-gray-500">phone charges</div></div>`:''} ${d.equivalents.google_searches?`<div class="bg-gray-800/50 rounded-lg p-3 text-center"><div class="text-lg font-bold text-cyan-400">${d.equivalents.google_searches}</div><div class="text-xs text-gray-500">Google searches</div></div>`:''}</div>`:''}<div class="space-y-1">${d.tips.map(t=>`<p class="text-xs text-gray-400">💡 ${t}</p>`).join('')}</div></div>`}catch(e){console.error(e)}}
+    async function calcCloud(){try{const r=await fetch('/api/cloud-emissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({provider:'aws',region:document.getElementById('cloudRegion').value,instance_type:document.getElementById('cloudInstance').value,hours:+document.getElementById('cloudHours').value})});const d=await r.json();document.getElementById('cloudResults').innerHTML=`<div class="w-full"><div class="text-center mb-4"><div class="text-4xl font-black text-emerald-400">${d.co2_kg} kg</div><div class="text-sm text-gray-400">CO2 (${d.energy_kwh} kWh)</div></div><div class="bg-emerald-500/5 border border-emerald-500/20 rounded-lg p-4 mb-4"><p class="text-sm text-emerald-400">🌿 Switch to ${d.greenest_region} to save ${d.potential_savings_pct}% (${d.potential_savings_kg} kg CO2)</p></div><div class="space-y-1">${d.recommendations.map(r=>`<p class="text-xs text-gray-400">→ ${r}</p>`).join('')}</div></div>`}catch(e){console.error(e)}}
+    async function compareModels(){const ms=[...document.querySelectorAll('.modelCb:checked')].map(c=>c.value);if(!ms.length)return;try{const r=await fetch('/api/compare-models',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({models:ms})});const d=await r.json();const max=Math.max(...d.comparison.map(c=>c.training_co2_tons));document.getElementById('compareResults').innerHTML=`<p class="text-sm text-emerald-400 mb-4">🏆 Greenest: ${d.greenest}</p>${d.comparison.map(c=>`<div class="mb-3"><div class="flex justify-between text-sm mb-1"><span class="text-gray-300">${c.model} (${c.params})</span><span class="text-gray-400">${c.training_co2_tons} tons CO2</span></div><div class="h-3 bg-gray-800 rounded-full overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-yellow-500" style="width:${(c.training_co2_tons/max*100)}%"></div></div></div>`).join('')}`}catch(e){console.error(e)}}
+    async function calcLifestyle(){try{const r=await fetch('/api/lifestyle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({car_km_per_week:+document.getElementById('carKm').value,flights_per_year:+document.getElementById('flights').value,electricity_kwh_month:+document.getElementById('elec').value,diet:document.getElementById('diet').value,streaming_hours_day:+document.getElementById('streaming').value})});const d=await r.json();document.getElementById('lifestyleResults').innerHTML=`<div class="w-full"><div class="text-center mb-4"><div class="text-4xl font-black text-emerald-400">${d.total_tons_per_year} t</div><div class="text-sm text-gray-400">CO2 per year (${d.total_kg_per_year} kg)</div><p class="text-xs mt-1 ${d.comparison.vs_world_average.startsWith('Below')?'text-emerald-400':'text-orange-400'}">${d.comparison.vs_world_average}</p></div>${Object.entries(d.breakdown).map(([k,v])=>`<div class="flex justify-between text-sm mb-1"><span class="text-gray-400 capitalize">${k.replace(/_/g,' ')}</span><span class="text-gray-300">${v.total||v.car||v.streaming} kg/yr</span></div>`).join('')}<div class="mt-4 space-y-1">${d.reduction_tips.map(t=>`<p class="text-xs text-gray-400">🌱 ${t}</p>`).join('')}</div></div>`}catch(e){console.error(e)}}
+    </script>
+</body>
+</html>
